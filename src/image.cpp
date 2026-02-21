@@ -185,6 +185,9 @@ bool drawImageFromURL(const char *url) {
     if (stopActivity())
     {
         free(buff);
+        displayStart();
+        display.clearDisplay(); // refresh the display buffer before rendering.
+        displayEnd();
         return false;
     }
     Serial.println("[IMAGE] Download done");
@@ -195,6 +198,11 @@ bool drawImageFromURL(const char *url) {
 
 bool drawImageFromBuffer(uint8_t *buff, size_t size, bool center) {
     displayStatusMessage("Rendering image...");
+
+    displayStart();
+    display.selectDisplayMode(DISPLAY_MODE); // set grayscale mode
+    display.clearDisplay();                   // refresh the display buffer before rendering.
+    displayEnd();
 
     bool good = false;
     auto img = getImageInfo(buff, size);
@@ -215,10 +223,8 @@ bool drawImageFromBuffer(uint8_t *buff, size_t size, bool center) {
             }
             Serial.printf("[IMAGE] Centering Image at %dx%d\n",xLoc, yLoc);
         }
-        // Clear buffer, set display mode, and render the image in one operation
+        // display the image
         displayStart();
-        display.selectDisplayMode(DISPLAY_MODE);  // set grayscale mode
-        display.clearDisplay();                   // clear the buffer now that we're ready to render
         switch(img.type) {
             case ImageType::PNG:
                 good = drawPngFromBuffer(buff, size, xLoc, yLoc, USE_DITHERING, false);
