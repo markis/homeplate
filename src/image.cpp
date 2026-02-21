@@ -248,10 +248,7 @@ bool drawImageFromBuffer(uint8_t *buff, size_t size, bool center) {
     }
     else
     {
-        // If is something failed (wrong filename or format), write error message on the screen.
-        displayStart();
-        display.clearDisplay();
-        displayEnd();
+        // If something failed (wrong filename or format), write error message over existing content.
         displayStatusMessage("Image display error");
     }
     // check for stop (could have happened inside drawPngFromBuffer())
