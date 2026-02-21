@@ -254,9 +254,6 @@ bool drawImageFromBuffer(uint8_t *buff, size_t size, bool center) {
     // check for stop (could have happened inside drawPngFromBuffer())
     if (stopActivity())
     {
-        displayStart();
-        display.clearDisplay(); // refresh the display buffer before rendering.
-        displayEnd();
         return false;
     }
     Serial.println("[IMAGE] displaying....");
