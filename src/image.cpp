@@ -185,9 +185,6 @@ bool drawImageFromURL(const char *url) {
     if (stopActivity())
     {
         free(buff);
-        displayStart();
-        display.clearDisplay(); // refresh the display buffer before rendering.
-        displayEnd();
         return false;
     }
     Serial.println("[IMAGE] Download done");
