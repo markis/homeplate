@@ -169,7 +169,6 @@ uint8_t* httpGet(const char* url, std::map<String, String> *headers, int32_t* de
     WiFi.setSleep(false);
 
     HTTPClient http;
-    http.getStream().setNoDelay(true);
     // Set connection timeout (for establishing the connection)
     //http.setConnectTimeout(2000); // 2 seconds
     //http.getStream().setTimeout(timeout_sec); // TODO this seems to have no effect..
@@ -253,7 +252,20 @@ uint8_t* httpGet(const char* url, std::map<String, String> *headers, int32_t* de
     if (httpCode != HTTP_CODE_OK) {
         Serial.printf("[NET] Non-200 response: %d from URL %s\n", httpCode, url);
         if (size) {
-            Serial.printf("[NET] HTTP response buffer: \n\n%s\n\n", buffer);
+            // Only print first 200 bytes if it looks like text (avoid printing binary image data)
+            bool isText = true;
+            int checkLen = min(size, 200);
+            for (int i = 0; i < checkLen; i++) {
+                if (buffer[i] < 32 && buffer[i] != '\n' && buffer[i] != '\r' && buffer[i] != '\t') {
+                    isText = false;
+                    break;
+                }
+            }
+            if (isText && checkLen > 0) {
+                Serial.printf("[NET] HTTP response (first %d bytes): %.*s\n", checkLen, checkLen, buffer);
+            } else {
+                Serial.printf("[NET] HTTP response size: %d bytes (binary data, not displayed)\n", size);
+            }
         }
         free(buffer);
         buffer = 0;

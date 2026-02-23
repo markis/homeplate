@@ -46,6 +46,7 @@ void pngle_on_draw2(pngle_t *pngle, uint32_t x, uint32_t y, uint32_t w, uint32_t
     }
     if (rgba[3])
         for (int j = 0; j < h; ++j)
+        {
             for (int i = 0; i < w; ++i)
             {
                 uint8_t r = rgba[0];
@@ -87,6 +88,13 @@ void pngle_on_draw2(pngle_t *pngle, uint32_t x, uint32_t y, uint32_t w, uint32_t
                 }
                 _imagePtrPng->drawPixel(_pngX + x + i, _pngY + y + j, px);
             }
+            // Yield to watchdog every 32 rows to prevent watchdog timeout on large images
+            // (less frequent to improve rendering speed while still resetting watchdog)
+            if ((y + j) % 32 == 0)
+            {
+                vTaskDelay(1); // 1 tick delay to reset watchdog
+            }
+        }
     if (lastY != y)
     {
         lastY = y;
